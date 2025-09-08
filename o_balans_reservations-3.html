@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O Balans Studio</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #b39c8c;
+      color: #f5f0e1;
+      text-align: center;
+    }
+    header {
+      padding: 20px;
+    }
+    header img {
+      height: 180px;
+    }
+    p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: auto;
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .tabs button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .tabs button.active {
+      background-color: #5c4b43;
+      color: #f5f0e1;
+    }
+    .tabs button:not(.active) {
+      background-color: #f5f0e1;
+      color: #5c4b43;
+      border: 1px solid #5c4b43;
+    }
+    table {
+      width: 90%;
+      max-width: 800px;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background-color: #f5f0e1;
+      color: #5c4b43;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ccc;
+    }
+    th {
+      background-color: #e0d5c9;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .reserve-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: #5c4b43;
+      color: #f5f0e1;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    #reservation-form {
+      display: none;
+      background: #fff;
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+    #reservation-form input, #reservation-form button, #reservation-form label {
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    #reservation-form button[type="submit"] {
+      background-color: #5c4b43;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="Untitled.png" alt="O Balans Studio">
+  </header>
+
+  <section>
+    <p>Redescoperă echilibrul și armonia prin Pilates. Alege abonamentul potrivit și rezervă-ți locul online.</p>
+  </section>
+
+  <div class="tabs">
+    <button id="btn-privat" class="active">Privat</button>
+    <button id="btn-duo">Duo</button>
+  </div>
+
+  <table id="price-table">
+    <thead>
+      <tr>
+        <th>Tip abonament</th>
+        <th>MAT</th>
+        <th>Reformer</th>
+        <th>Cadillac</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- Formular ascuns -->
+  <div id="reservation-form">
+    <h3>Completează rezervarea</h3>
+    <form action="https://formspree.io/f/xkgvzqvb" method="POST">
+      <input type="hidden" name="abonament" id="abonament-selectat">
+      <input type="hidden" name="aparat" id="aparat-selectat">
+
+      <label>Nume:</label>
+      <input type="text" name="nume" required>
+
+      <label>Email:</label>
+      <input type="email" name="email" required>
+
+      <label>Telefon:</label>
+      <input type="text" name="telefon" required>
+
+      <!-- Date și ore pentru ședințe -->
+      <div id="schedule-fields"></div>
+
+      <button type="submit">Trimite rezervarea</button>
+    </form>
+    <button onclick="document.getElementById('reservation-form').style.display='none'">Închide</button>
+  </div>
+
+  <script>
+    const privat = [
+      { tip: "4 ședințe", mat: "220 lei", reformer: "580 lei", cadillac: "580 lei" },
+      { tip: "8 ședințe", mat: "400 lei", reformer: "1120 lei", cadillac: "1120 lei" },
+      { tip: "12 ședințe", mat: "-", reformer: "1600 lei", cadillac: "1600 lei" },
+      { tip: "1 ședință", mat: "60 lei", reformer: "150 lei", cadillac: "150 lei" },
+    ];
+
+    const duo = [
+      { tip: "4 ședințe", mat: "200 lei", reformer: "500 lei", cadillac: "500 lei" },
+      { tip: "8 ședințe", mat: "360 lei", reformer: "960 lei", cadillac: "960 lei" },
+      { tip: "12 ședințe", mat: "-", reformer: "1380 lei", cadillac: "1380 lei" },
+      { tip: "1 ședință", mat: "60 lei", reformer: "130 lei", cadillac: "130 lei" },
+    ];
+
+    const tbody = document.querySelector("#price-table tbody");
+    const btnPrivat = document.getElementById("btn-privat");
+    const btnDuo = document.getElementById("btn-duo");
+
+    function renderTable(data) {
+      tbody.innerHTML = "";
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.tip}</td>
+          <td>${row.mat !== '-' ? row.mat + '<button class="reserve-btn" data-aparat="MAT" data-tip="' + row.tip + '">Rezervă</button>' : '-'} </td>
+          <td>${row.reformer !== '-' ? row.reformer + '<button class="reserve-btn" data-aparat="Reformer" data-tip="' + row.tip + '">Rezervă</button>' : '-'} </td>
+          <td>${row.cadillac !== '-' ? row.cadillac + '<button class="reserve-btn" data-aparat="Cadillac" data-tip="' + row.tip + '">Rezervă</button>' : '-'} </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    btnPrivat.addEventListener("click", () => {
+      renderTable(privat);
+      btnPrivat.classList.add("active");
+      btnDuo.classList.remove("active");
+    });
+
+    btnDuo.addEventListener("click", () => {
+      renderTable(duo);
+      btnDuo.classList.add("active");
+      btnPrivat.classList.remove("active");
+    });
+
+    // Render initial
+    renderTable(privat);
+
+    // Funcție pentru generarea câmpurilor de programare
+    function generateScheduleFields(tipAbonament) {
+      const scheduleDiv = document.getElementById("schedule-fields");
+      scheduleDiv.innerHTML = "";
+      let nrSedinte = 1;
+      if (tipAbonament.includes("4 ședințe")) nrSedinte = 4;
+      else if (tipAbonament.includes("8 ședințe")) nrSedinte = 8;
+      else if (tipAbonament.includes("12 ședințe")) nrSedinte = 12;
+      else nrSedinte = 1;
+
+      for (let i = 1; i <= nrSedinte; i++) {
+        scheduleDiv.innerHTML += `
+          <label>Ședința ${i} - Data:</label>
+          <input type="date" name="sedinta_${i}_data" required>
+          <label>Ora:</label>
+          <input type="time" name="sedinta_${i}_ora" required><br><br>
+        `;
+      }
+    }
+
+    // Event delegation pentru butoanele Rezervă
+    tbody.addEventListener("click", (e) => {
+      if (e.target.classList.contains("reserve-btn")) {
+        let tipAbonament = e.target.getAttribute("data-tip");
+        let aparat = e.target.getAttribute("data-aparat");
+        document.getElementById("abonament-selectat").value = tipAbonament;
+        document.getElementById("aparat-selectat").value = aparat;
+        generateScheduleFields(tipAbonament);
+        document.getElementById("reservation-form").style.display = "block";
+      }
+    });
+  </script>
+
+</body>
+</html>
